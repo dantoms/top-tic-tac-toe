@@ -24,3 +24,28 @@ const createPlayer = (name, mark) => {
   return { name, mark };
 };
 
+// game controller manages the rest of the game
+const game = (function () {
+  const numOfPlayers = 2;
+  let playerTurn = 0;
+  let players = [];
+
+  const init = () => {
+    for (let index = 0; index < numOfPlayers; index++) {
+      const name = prompt(`Player ${index + 1} name`, `Player ${index + 1}`);
+      const mark = index === 0 ? "X" : "O";
+      const player = createPlayer(name, mark);
+      players.push(player);
+    }
+  };
+
+  const switchPlayerTurn = () => {
+    playerTurn = playerTurn === 0 ? 1 : 0;
+    console.log(`It's ${players[playerTurn].name}'s turn`);
+  };
+
+  gameBoard.printBoardToConsole();
+  console.table(players);
+
+  return { switchPlayerTurn, init };
+})();
