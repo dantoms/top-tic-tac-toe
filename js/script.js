@@ -31,6 +31,7 @@ const game = (function () {
   let players = [];
 
   const init = () => {
+    players = [];
     for (let index = 0; index < numOfPlayers; index++) {
       const name = prompt(`Player ${index + 1} name`, `Player ${index + 1}`);
       const mark = index === 0 ? "X" : "O";
