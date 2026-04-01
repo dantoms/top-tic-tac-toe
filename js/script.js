@@ -38,15 +38,14 @@ const game = (function () {
       const player = createPlayer(name, mark);
       players.push(player);
     }
+    console.log(`It's ${players[playerTurn].name} to start!`);
+    gameBoard.printBoardToConsole();
   };
 
   const switchPlayerTurn = () => {
     playerTurn = playerTurn === 0 ? 1 : 0;
     console.log(`It's ${players[playerTurn].name}'s turn`);
   };
-
-  gameBoard.printBoardToConsole();
-  console.table(players);
 
   return { switchPlayerTurn, init };
 })();
