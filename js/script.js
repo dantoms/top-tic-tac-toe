@@ -2,7 +2,7 @@
 const gameBoard = (function () {
   let board = ["", "", "", "", "", "", "", "", ""];
 
-  const getBoard = () => board;
+  const getBoard = () => [...board];
 
   const resetBoard = () => (board = ["", "", "", "", "", "", "", "", ""]);
 
