@@ -18,3 +18,9 @@ const gameBoard = (function () {
     printBoardToConsole,
   };
 })();
+
+// player responsible for creating players
+const createPlayer = (name, mark) => {
+  return { name, mark };
+};
+
