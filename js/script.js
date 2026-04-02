@@ -2,20 +2,31 @@
 const gameBoard = (function () {
   let board = ["", "", "", "", "", "", "", "", ""];
 
-  const getBoard = () => [...board];
-
   const resetBoard = () => (board = ["", "", "", "", "", "", "", "", ""]);
 
   const printBoardToConsole = () => {
-    const rows = [board.slice(0, 3), board.slice(3, 6), board.slice(-3)];
+    const rows = [board.slice(0, 3), board.slice(3, 6), board.slice(6, 9)];
 
     console.table(rows);
   };
 
+  const _getBoardIndex = (x, y) => {
+    return Number(x) * 3 + Number(y);
+  };
+
+  const isCellEmpty = (x, y) => board[_getBoardIndex(x, y)] === "";
+
+  const addMark = (x, y, mark) => {
+    const index = _getBoardIndex(x, y);
+    board[index] = mark;
+  };
+
   return {
-    getBoard,
+    isCellEmpty,
     resetBoard,
     printBoardToConsole,
+    _getBoardIndex,
+    addMark,
   };
 })();
 
@@ -49,14 +60,6 @@ const game = (function () {
     console.log(`It's ${players[playerTurn].name}'s turn`);
   };
 
-  const checkMoveIsValid = (x, y) => {
-    const board = gameBoard.getBoard();
-    const index = Number(x) * 3 + Number(y);
-    const valid = board[index] === "";
-
-    return valid;
-  };
-
   const playRound = () => {
     let move = "";
     let isValidMove = false;
@@ -74,9 +77,11 @@ const game = (function () {
         alert("You must enter a valid position.");
       } else if (/^[0-2], ?[0-2]$/.test(move)) {
         const [x, y] = move.split(",").map((str) => str.trim());
-        if (checkMoveIsValid(x, y)) {
+        if (gameBoard.isCellEmpty(x, y)) {
           isValidMove = true;
-          console.log("Adding marker to chosen cell");
+          gameBoard.addMark(x, y, players[playerTurn].mark);
+          gameBoard.printBoardToConsole();
+          switchPlayerTurn();
         } else {
           alert("That spot is taken! Try again.");
         }
