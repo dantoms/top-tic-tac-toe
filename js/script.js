@@ -2,6 +2,30 @@
 const gameBoard = (function () {
   let board = ["", "", "", "", "", "", "", "", ""];
 
+  const winPatterns = [
+    // Rows
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    // Cols
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    // Diagonals
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+
+  const checkWinner = (mark) => {
+    return winPatterns.some((set) => {
+      return (
+        board[set[0]] === mark &&
+        board[set[1]] === mark &&
+        board[set[2]] === mark
+      );
+    });
+  };
+
   const resetBoard = () => (board = ["", "", "", "", "", "", "", "", ""]);
 
   const printBoardToConsole = () => {
@@ -29,6 +53,7 @@ const gameBoard = (function () {
     printBoardToConsole,
     addMark,
     hasEmptyCells,
+    checkWinner,
   };
 })();
 
@@ -83,7 +108,15 @@ const game = (function () {
         if (gameBoard.isCellEmpty(x, y)) {
           isValidMove = true;
           gameBoard.addMark(x, y, players[playerTurn].mark);
+          if (gameBoard.checkWinner(players[playerTurn].mark)) {
+            ongoing = false;
+            console.log(
+              `${players[playerTurn].name} (${players[playerTurn].mark}) wins!`,
+            );
+            return;
+          }
           gameBoard.printBoardToConsole();
+
           if (!gameBoard.hasEmptyCells()) {
             ongoing = false;
             console.log("Game over! No spaces left.");
