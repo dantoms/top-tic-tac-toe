@@ -21,12 +21,14 @@ const gameBoard = (function () {
     board[index] = mark;
   };
 
+  const hasEmptyCells = () => board.includes("");
+
   return {
     isCellEmpty,
     resetBoard,
     printBoardToConsole,
-    _getBoardIndex,
     addMark,
+    hasEmptyCells,
   };
 })();
 
