@@ -29,9 +29,11 @@ const game = (function () {
   const numOfPlayers = 2;
   let playerTurn = 0;
   let players = [];
+  let ongoing = true;
 
   const init = () => {
     players = [];
+    ongoing = true;
     for (let index = 0; index < numOfPlayers; index++) {
       const name = prompt(`Player ${index + 1} name`, `Player ${index + 1}`);
       const mark = index === 0 ? "X" : "O";
