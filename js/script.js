@@ -99,5 +99,13 @@ const game = (function () {
     }
   };
 
-  return { switchPlayerTurn, init, playRound };
+  const gameLoop = () => {
+    init();
+
+    while (ongoing) {
+      playRound();
+    }
+  };
+
+  return { gameLoop };
 })();
