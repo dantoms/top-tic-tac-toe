@@ -59,13 +59,31 @@ const game = (function () {
 
   const playRound = () => {
     let move = "";
-    while (!/^[0-2], ?[0-2]$/.test(move)) {
+    let isValidMove = false;
+
+    while (!isValidMove) {
       move = prompt(
         `${players[playerTurn].name}, what's your move?\n\nEnter row, then column, for example, the middle cell on the top row would be "0, 1"`,
       );
+
+      if (move === null) {
+        return;
+      }
+
+      if (move === "") {
+        alert("You must enter a valid position.");
+      } else if (/^[0-2], ?[0-2]$/.test(move)) {
+        const [x, y] = move.split(",").map((str) => str.trim());
+        if (checkMoveIsValid(x, y)) {
+          isValidMove = true;
+          console.log("Adding marker to chosen cell");
+        } else {
+          alert("That spot is taken! Try again.");
+        }
+      } else {
+        alert("Invalid position! Try again.");
+      }
     }
-    const [x, y] = move.split(",");
-    console.log(checkMoveIsValid(x, y));
   };
 
   return { switchPlayerTurn, init, playRound };
