@@ -72,6 +72,7 @@ const game = (function () {
       );
 
       if (move === null) {
+        ongoing = false;
         return;
       }
 
@@ -83,7 +84,12 @@ const game = (function () {
           isValidMove = true;
           gameBoard.addMark(x, y, players[playerTurn].mark);
           gameBoard.printBoardToConsole();
-          switchPlayerTurn();
+          if (!gameBoard.hasEmptyCells()) {
+            ongoing = false;
+            console.log("Game over! No spaces left.");
+          } else {
+            switchPlayerTurn();
+          }
         } else {
           alert("That spot is taken! Try again.");
         }
