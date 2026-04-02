@@ -49,5 +49,24 @@ const game = (function () {
     console.log(`It's ${players[playerTurn].name}'s turn`);
   };
 
-  return { switchPlayerTurn, init };
+  const checkMoveIsValid = (x, y) => {
+    const board = gameBoard.getBoard();
+    const index = Number(x) * 3 + Number(y);
+    const valid = board[index] === "";
+
+    return valid;
+  };
+
+  const playRound = () => {
+    let move = "";
+    while (!/^[0-2], ?[0-2]$/.test(move)) {
+      move = prompt(
+        `${players[playerTurn].name}, what's your move?\n\nEnter row, then column, for example, the middle cell on the top row would be "0, 1"`,
+      );
+    }
+    const [x, y] = move.split(",");
+    console.log(checkMoveIsValid(x, y));
+  };
+
+  return { switchPlayerTurn, init, playRound };
 })();
