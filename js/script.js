@@ -1,5 +1,6 @@
 // game board - Only responsible for the data (board) and manipulating that data (adding a mark)
 const gameBoard = (function () {
+  let board = ["", "", "", "", "", "", "", "", ""];
 
   const winPatterns = [
     // Rows
@@ -35,14 +36,9 @@ const gameBoard = (function () {
     console.table(rows);
   };
 
-  const _getBoardIndex = (x, y) => {
-    return Number(x) * 3 + Number(y);
-  };
+  const isCellEmpty = (index) => board[index] === "";
 
-  const isCellEmpty = (x, y) => board[_getBoardIndex(x, y)] === "";
-
-  const addMark = (x, y, mark) => {
-    const index = _getBoardIndex(x, y);
+  const addMark = (index, mark) => {
     board[index] = mark;
   };
 
@@ -66,7 +62,6 @@ const createPlayer = (name, mark) => {
 
 // game controller manages the rest of the game
 const game = (function () {
-  const numOfPlayers = 2;
   let playerTurn = 0;
   let players = [];
   let ongoing = true;
@@ -74,15 +69,12 @@ const game = (function () {
   const init = () => {
     players = [];
     ongoing = true;
-    for (let index = 0; index < numOfPlayers; index++) {
-      const name = prompt(`Player ${index + 1} name`, `Player ${index + 1}`);
-      const mark = index === 0 ? "X" : "O";
-      const player = createPlayer(name, mark);
-      players.push(player);
-    }
+    const player1 = createPlayer("Player 1", "X");
+    const player2 = createPlayer("Player 2", "O");
+    players.push(player1, player2);
     console.log(`It's ${players[playerTurn].name} to start!`);
     gameBoard.printBoardToConsole();
-    gameBoard.populateBoard();
+    displayController.renderBoard();
   };
 
   const switchPlayerTurn = () => {
@@ -90,66 +82,32 @@ const game = (function () {
     console.log(`It's ${players[playerTurn].name}'s turn`);
   };
 
-  const playRound = () => {
-    let move = "";
-    let isValidMove = false;
+  const playTurn = (index) => {
+    if (!ongoing) return;
 
-    while (!isValidMove) {
-      move = prompt(
-        `${players[playerTurn].name}, what's your move?\n\nEnter row, then column, for example, the middle cell on the top row would be "0, 1"`,
-      );
+    if (gameBoard.isCellEmpty(index)) {
+      gameBoard.addMark(index, players[playerTurn].mark);
 
-      if (move === null) {
+      if (gameBoard.checkWinner(players[playerTurn].mark)) {
         ongoing = false;
-        return;
-      }
-
-      if (move === "") {
-        alert("You must enter a valid position.");
-      } else if (/^[0-2], ?[0-2]$/.test(move)) {
-        const [x, y] = move.split(",").map((str) => str.trim());
-        if (gameBoard.isCellEmpty(x, y)) {
-          isValidMove = true;
-          gameBoard.addMark(x, y, players[playerTurn].mark);
-          if (gameBoard.checkWinner(players[playerTurn].mark)) {
-            ongoing = false;
-            console.log(
-              `${players[playerTurn].name} (${players[playerTurn].mark}) wins!`,
-            );
-            return;
-          }
-          gameBoard.printBoardToConsole();
-
-          if (!gameBoard.hasEmptyCells()) {
-            ongoing = false;
-            console.log("Game over! No spaces left.");
-          } else {
-            switchPlayerTurn();
-          }
-        } else {
-          alert("That spot is taken! Try again.");
-        }
+        console.log(`${players[playerTurn].name} wins!`);
+      } else if (!gameBoard.hasEmptyCells()) {
+        ongoing = false;
+        console.log("Tie!");
       } else {
-        alert("Invalid position! Try again.");
+        switchPlayerTurn();
       }
     }
   };
 
-  const gameLoop = () => {
-    init();
-
-    while (ongoing) {
-      playRound();
-    }
-  };
-
-  return { gameLoop };
+  return { init, playTurn };
 })();
 
 const displayController = (function () {
   const htmlBoard = document.querySelector(".board-container");
 
   const renderBoard = () => {
+    const board = gameBoard.getBoard();
     const xMark =
       '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--noto" preserveAspectRatio="xMidYMid meet" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M114.31 117.18L81.14 68.9l33-49.02c.48-.73.54-1.66.12-2.43a2.357 2.357 0 0 0-2.08-1.25H84.33c-.78 0-1.51.38-1.95 1.03L64 43.97L45.62 17.22a2.373 2.373 0 0 0-1.95-1.03H15.83c-.87 0-1.68.48-2.08 1.25c-.42.77-.36 1.71.12 2.43L46.86 68.9l-33.17 48.28c-.49.72-.55 1.66-.14 2.44c.41.77 1.22 1.26 2.09 1.26H44.9c.79 0 1.52-.39 1.96-1.04L64 94.36l17.15 25.48c.44.65 1.17 1.04 1.96 1.04h29.25c.88 0 1.68-.49 2.1-1.26c.4-.78.35-1.72-.15-2.44z" fill="#40C0E7"></path></g></svg>';
     const oMark =
@@ -161,7 +119,7 @@ const displayController = (function () {
     const boardDiv = document.createElement("div");
     boardDiv.classList.add("board");
 
-    gameBoard.getBoard().forEach((item) => {
+    board.forEach((item, index) => {
       const cell = document.createElement("div");
       if (item === "O") {
         cell.innerHTML = oMark;
@@ -169,14 +127,21 @@ const displayController = (function () {
         cell.innerHTML = xMark;
       }
       cell.classList.add("cell");
+      cell.dataset.index = index;
       boardDiv.appendChild(cell);
     });
     htmlBoard.appendChild(boardDiv);
   };
 
+  const _handleBoardClick = (e) => {
+    const index = e.target.dataset.index;
+    if (index === undefined) return;
+
+    game.playTurn(index);
+    renderBoard();
+  };
+
+  htmlBoard.addEventListener("click", _handleBoardClick);
+
   return { renderBoard };
 })();
-
-displayController.renderBoard();
-const startGameBtn = document.querySelector("#start-game");
-startGameBtn.addEventListener("click", game.gameLoop);
