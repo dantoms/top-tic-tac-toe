@@ -1,33 +1,5 @@
 // game board - Only responsible for the data (board) and manipulating that data (adding a mark)
 const gameBoard = (function () {
-  let board = ["", "", "", "", "", "", "", "", ""];
-
-  const htmlBoard = document.querySelector(".board-container");
-
-  const populateBoard = () => {
-    const xMark =
-      '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--noto" preserveAspectRatio="xMidYMid meet" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M114.31 117.18L81.14 68.9l33-49.02c.48-.73.54-1.66.12-2.43a2.357 2.357 0 0 0-2.08-1.25H84.33c-.78 0-1.51.38-1.95 1.03L64 43.97L45.62 17.22a2.373 2.373 0 0 0-1.95-1.03H15.83c-.87 0-1.68.48-2.08 1.25c-.42.77-.36 1.71.12 2.43L46.86 68.9l-33.17 48.28c-.49.72-.55 1.66-.14 2.44c.41.77 1.22 1.26 2.09 1.26H44.9c.79 0 1.52-.39 1.96-1.04L64 94.36l17.15 25.48c.44.65 1.17 1.04 1.96 1.04h29.25c.88 0 1.68-.49 2.1-1.26c.4-.78.35-1.72-.15-2.44z" fill="#40C0E7"></path></g></svg>';
-    const oMark =
-      '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--noto" preserveAspectRatio="xMidYMid meet" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M64.01 15.06c-34.13 0-55.46 24.1-55.46 53.82c0 29.73 21.33 53.82 55.46 53.82c34.12 0 55.45-24.1 55.45-53.82c-.01-29.73-21.33-53.82-55.45-53.82zm0 81.78c-17.73 0-28.82-12.52-28.82-27.96s11.08-27.96 28.82-27.96c17.73 0 28.81 12.52 28.81 27.96c-.01 15.44-11.09 27.96-28.81 27.96z" clip-rule="evenodd" fill="#40C0E7" fill-rule="evenodd"></path></g></svg>';
-
-    if (htmlBoard.firstChild) {
-      htmlBoard.lastChild.remove();
-    }
-    const boardDiv = document.createElement("div");
-    boardDiv.classList.add("board");
-
-    board.forEach((item) => {
-      const cell = document.createElement("div");
-      if (item === "O") {
-        cell.innerHTML = oMark;
-      } else if (item === "X") {
-        cell.innerHTML = xMark;
-      }
-      cell.classList.add("cell");
-      boardDiv.appendChild(cell);
-    });
-    htmlBoard.appendChild(boardDiv);
-  };
 
   const winPatterns = [
     // Rows
@@ -53,6 +25,8 @@ const gameBoard = (function () {
     });
   };
 
+  const getBoard = () => [...board];
+
   const resetBoard = () => (board = ["", "", "", "", "", "", "", "", ""]);
 
   const printBoardToConsole = () => {
@@ -75,13 +49,13 @@ const gameBoard = (function () {
   const hasEmptyCells = () => board.includes("");
 
   return {
+    getBoard,
     isCellEmpty,
     resetBoard,
     printBoardToConsole,
     addMark,
     hasEmptyCells,
     checkWinner,
-    populateBoard,
   };
 })();
 
@@ -172,6 +146,37 @@ const game = (function () {
   return { gameLoop };
 })();
 
-gameBoard.populateBoard();
+const displayController = (function () {
+  const htmlBoard = document.querySelector(".board-container");
+
+  const renderBoard = () => {
+    const xMark =
+      '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--noto" preserveAspectRatio="xMidYMid meet" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M114.31 117.18L81.14 68.9l33-49.02c.48-.73.54-1.66.12-2.43a2.357 2.357 0 0 0-2.08-1.25H84.33c-.78 0-1.51.38-1.95 1.03L64 43.97L45.62 17.22a2.373 2.373 0 0 0-1.95-1.03H15.83c-.87 0-1.68.48-2.08 1.25c-.42.77-.36 1.71.12 2.43L46.86 68.9l-33.17 48.28c-.49.72-.55 1.66-.14 2.44c.41.77 1.22 1.26 2.09 1.26H44.9c.79 0 1.52-.39 1.96-1.04L64 94.36l17.15 25.48c.44.65 1.17 1.04 1.96 1.04h29.25c.88 0 1.68-.49 2.1-1.26c.4-.78.35-1.72-.15-2.44z" fill="#40C0E7"></path></g></svg>';
+    const oMark =
+      '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--noto" preserveAspectRatio="xMidYMid meet" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M64.01 15.06c-34.13 0-55.46 24.1-55.46 53.82c0 29.73 21.33 53.82 55.46 53.82c34.12 0 55.45-24.1 55.45-53.82c-.01-29.73-21.33-53.82-55.45-53.82zm0 81.78c-17.73 0-28.82-12.52-28.82-27.96s11.08-27.96 28.82-27.96c17.73 0 28.81 12.52 28.81 27.96c-.01 15.44-11.09 27.96-28.81 27.96z" clip-rule="evenodd" fill="#40C0E7" fill-rule="evenodd"></path></g></svg>';
+
+    if (htmlBoard.firstChild) {
+      htmlBoard.lastChild.remove();
+    }
+    const boardDiv = document.createElement("div");
+    boardDiv.classList.add("board");
+
+    gameBoard.getBoard().forEach((item) => {
+      const cell = document.createElement("div");
+      if (item === "O") {
+        cell.innerHTML = oMark;
+      } else if (item === "X") {
+        cell.innerHTML = xMark;
+      }
+      cell.classList.add("cell");
+      boardDiv.appendChild(cell);
+    });
+    htmlBoard.appendChild(boardDiv);
+  };
+
+  return { renderBoard };
+})();
+
+displayController.renderBoard();
 const startGameBtn = document.querySelector("#start-game");
 startGameBtn.addEventListener("click", game.gameLoop);
