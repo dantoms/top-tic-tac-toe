@@ -35,7 +35,6 @@ img {
 }
 /* End of reset */
 
-.board-container {
 body {
   font-family:
     system-ui,
@@ -55,6 +54,16 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.status {
+  margin: 100px;
+  border: 1px solid black;
+  background-color: white;
+  font-size: 3rem;
+  box-shadow: 20px 20px 20px black;
+  border-radius: 10px;
+  padding: 50px 100px;
 }
 
 .board {

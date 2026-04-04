@@ -82,14 +82,15 @@ const game = (function () {
     const player1 = createPlayer(playerNames.player1, "X");
     const player2 = createPlayer(playerNames.player2, "O");
     players.push(player1, player2);
-    console.log(`It's ${players[playerTurn].name} to start!`);
-    gameBoard.printBoardToConsole();
+    displayController.updateStatus(
+      `It's ${players[playerTurn].name} to start!`,
+    );
     displayController.renderBoard();
   };
 
   const switchPlayerTurn = () => {
     playerTurn = playerTurn === 0 ? 1 : 0;
-    console.log(`It's ${players[playerTurn].name}'s turn`);
+    displayController.updateStatus(`It's ${players[playerTurn].name}'s turn`);
   };
 
   const playTurn = (index) => {
@@ -100,10 +101,10 @@ const game = (function () {
 
       if (gameBoard.checkWinner(players[playerTurn].mark)) {
         ongoing = false;
-        console.log(`${players[playerTurn].name} wins!`);
+        displayController.updateStatus(`${players[playerTurn].name} wins!`);
       } else if (!gameBoard.hasEmptyCells()) {
         ongoing = false;
-        console.log("Tie!");
+        displayController.updateStatus("Tie!");
       } else {
         switchPlayerTurn();
       }
@@ -117,6 +118,7 @@ const displayController = (function () {
   const htmlBoard = document.querySelector(".board-container");
   const startModal = document.querySelector("#start-modal");
   const playerForm = document.querySelector("#player-form");
+  const status = document.querySelector(".status");
 
   const renderBoard = () => {
     const board = gameBoard.getBoard();
@@ -166,6 +168,10 @@ const displayController = (function () {
 
   const openStartModal = () => {
     startModal.showModal();
+  };
+
+  const updateStatus = (message) => {
+    status.textContent = message;
   };
 
   return { renderBoard, openStartModal, updateStatus };
