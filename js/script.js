@@ -102,21 +102,30 @@ const game = (function () {
       if (gameBoard.checkWinner(players[playerTurn].mark)) {
         ongoing = false;
         displayController.updateStatus(`${players[playerTurn].name} wins!`);
+        displayController.openResetModal();
       } else if (!gameBoard.hasEmptyCells()) {
         ongoing = false;
         displayController.updateStatus("Tie!");
+        displayController.openResetModal();
       } else {
         switchPlayerTurn();
       }
     }
   };
 
-  return { init, playTurn };
+  const reset = () => {
+    gameBoard.resetBoard();
+    init({ player1: players[0].name, player2: players[1].name });
+  };
+
+  return { init, playTurn, reset };
 })();
 
 const displayController = (function () {
   const htmlBoard = document.querySelector(".board-container");
   const startModal = document.querySelector("#start-modal");
+  const resetModal = document.querySelector(".restart-modal");
+  const resetBtn = document.querySelector(".reset-btn");
   const playerForm = document.querySelector("#player-form");
   const status = document.querySelector(".status");
 
@@ -159,22 +168,32 @@ const displayController = (function () {
     e.preventDefault();
     const data = new FormData(e.target);
     const names = Object.fromEntries(data.entries());
+    console.log("Open?", startModal.hasAttribute("open"));
     startModal.close();
+    console.log("Open?", startModal.hasAttribute("open"));
     game.init(names);
   };
 
   htmlBoard.addEventListener("click", _handleBoardClick);
   playerForm.addEventListener("submit", _getStartValues);
+  resetBtn.addEventListener("click", () => {
+    resetModal.close();
+    game.reset();
+  });
 
   const openStartModal = () => {
     startModal.showModal();
+  };
+
+  const openResetModal = () => {
+    resetModal.showModal();
   };
 
   const updateStatus = (message) => {
     status.textContent = message;
   };
 
-  return { renderBoard, openStartModal, updateStatus };
+  return { renderBoard, openStartModal, updateStatus, openResetModal };
 })();
 
 displayController.openStartModal();

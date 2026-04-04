@@ -117,10 +117,12 @@ input[type="text"] {
   font-size: 1.5rem;
 }
 
+.reset-btn,
 .form-row.submit {
   align-self: center;
 }
 
+.reset-btn,
 .form-row.submit > input {
   font-size: 1.5rem;
 }
