@@ -66,11 +66,21 @@ const game = (function () {
   let players = [];
   let ongoing = true;
 
-  const init = () => {
+  const init = (playerNames) => {
     players = [];
+    playerTurn = 0;
     ongoing = true;
-    const player1 = createPlayer("Player 1", "X");
-    const player2 = createPlayer("Player 2", "O");
+
+    if (playerNames.player1 === "") {
+      playerNames.player1 = "Player 1";
+    }
+
+    if (playerNames.player2 === "") {
+      playerNames.player2 = "Player 2";
+    }
+
+    const player1 = createPlayer(playerNames.player1, "X");
+    const player2 = createPlayer(playerNames.player2, "O");
     players.push(player1, player2);
     console.log(`It's ${players[playerTurn].name} to start!`);
     gameBoard.printBoardToConsole();
@@ -105,6 +115,8 @@ const game = (function () {
 
 const displayController = (function () {
   const htmlBoard = document.querySelector(".board-container");
+  const startModal = document.querySelector("#start-modal");
+  const playerForm = document.querySelector("#player-form");
 
   const renderBoard = () => {
     const board = gameBoard.getBoard();
@@ -141,7 +153,22 @@ const displayController = (function () {
     renderBoard();
   };
 
-  htmlBoard.addEventListener("click", _handleBoardClick);
+  const _getStartValues = (e) => {
+    e.preventDefault();
+    const data = new FormData(e.target);
+    const names = Object.fromEntries(data.entries());
+    startModal.close();
+    game.init(names);
+  };
 
-  return { renderBoard };
+  htmlBoard.addEventListener("click", _handleBoardClick);
+  playerForm.addEventListener("submit", _getStartValues);
+
+  const openStartModal = () => {
+    startModal.showModal();
+  };
+
+  return { renderBoard, openStartModal, updateStatus };
 })();
+
+displayController.openStartModal();

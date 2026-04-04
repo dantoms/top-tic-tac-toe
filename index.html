@@ -9,6 +9,36 @@
   <body>
     <div class="content">
       <div class="board-container"></div>
+      <!-- Game starts here! -->
+      <dialog id="start-modal">
+        <div class="modal-content">
+          <h2>Welcome to Tic Tac Toe</h2>
+          <p>Chose your names here</p>
+          <form id="player-form">
+            <div class="form-row">
+              <label for="player1">Player 1: </label>
+              <input
+                type="text"
+                id="player1"
+                name="player1"
+                placeholder="Player 1"
+              />
+            </div>
+            <div class="form-row">
+              <label for="player2">Player 2: </label>
+              <input
+                type="text"
+                id="player2"
+                name="player2"
+                placeholder="Player 2"
+              />
+            </div>
+            <div class="form-row submit">
+              <input id="start-game" type="submit" value="Start Game" />
+            </div>
+          </form>
+        </div>
+      </dialog>
     </div>
     <script src="js/script.js"></script>
   </body>
